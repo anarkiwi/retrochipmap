@@ -13,7 +13,7 @@ fn windows() {
         [0x1800, 0x3800, 0x5800, 0x7BFF].map(|a| cbm1541::VIA1_WINDOW.contains(a)) == [true; 4]
     );
     assert!(!cbm1541::VIA1_WINDOW.contains(0x9800));
-    assert!(!cbm1571::CIA_WINDOW.contains(0x4010) && cbm1581::CIA_WINDOW.contains(0x4010));
+    assert!(cbm1571::CIA_WINDOW.contains(0x7FFF) && !cbm1581::CIA_WINDOW.contains(0x7FFF));
 }
 
 #[test]
