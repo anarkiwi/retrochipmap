@@ -3,8 +3,9 @@ source = "https://github.com/VICE-Team/svn-mirror/blob/main/vice/src/drive/iec/m
 cpu = "6502"
 regions = [[0x0000, 0x0800, "RAM"], [0x8000, 0x10000, "ROM"]]
 chips = [
-  { chip = "via6522", name = "VIA1", select = [0xFC00, 0x1800] },
-  { chip = "via6522", name = "VIA2", select = [0xFC00, 0x1C00] },
+  { chip = "via6522", name = "VIA1", select = [0xFC00, 0x1800], fields = { PB = { PB_DATA_IN = 0x01, PB_DATA_OUT = 0x02, PB_CLK_IN = 0x04, PB_CLK_OUT = 0x08, PB_ATNA = 0x10, PB_DEVICE = 0x60, PB_ATN_IN = 0x80 }, PA = { PA_TRACK0 = 0x01, PA_FSDIR = 0x02, PA_SIDE = 0x04, PA_2MHZ = 0x20, PA_ATN_OUT = 0x40, PA_BYTE_READY = 0x80 } } },
+  { chip = "via6522", name = "VIA2", select = [0xFC00, 0x1C00], fields = { PB = { PB_STEP = 0x03, PB_MOTOR = 0x04, PB_LED = 0x08, PB_WPRT = 0x10, PB_DENSITY = 0x60, PB_SYNC = 0x80 } } },
   { chip = "wd177x", name = "WD", select = [0xE000, 0x2000] },
   { chip = "cia6526", name = "CIA", select = [0xC000, 0x4000] },
 ]
+clocks = { CPU_HZ = 1000000, CPU_FAST_HZ = 2000000 }

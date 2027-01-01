@@ -1,3 +1,36 @@
 # Western Digital WD1770 and WD1772 floppy disk controllers.
 size = 4
 registers = [{ at = 0, names = "STATUS TRACK SECTOR DATA" }]
+
+# A status bit's meaning depends on the command: type I (head), or type II and III (data).
+[values.STATUS]
+ST_BUSY = 0x01
+ST_INDEX = 0x02
+ST_DRQ = 0x02
+ST_TRACK0 = 0x04
+ST_LOST = 0x04
+ST_CRC = 0x08
+ST_RNF = 0x10
+ST_SPINUP = 0x20
+ST_DELETED = 0x20
+ST_PROTECTED = 0x40
+ST_MOTOR = 0x80
+# Commands, written where the status is read.
+CMD_RESTORE = 0x00
+CMD_SEEK = 0x10
+CMD_STEP = 0x20
+CMD_STEP_IN = 0x40
+CMD_STEP_OUT = 0x60
+CMD_READ_SECTOR = 0x80
+CMD_WRITE_SECTOR = 0xA0
+CMD_READ_ADDRESS = 0xC0
+CMD_FORCE_INTERRUPT = 0xD0
+CMD_READ_TRACK = 0xE0
+CMD_WRITE_TRACK = 0xF0
+# Flags added to commands.
+CMD_DELETED = 0x01
+CMD_NO_PRECOMP = 0x02
+CMD_VERIFY = 0x04
+CMD_DELAY = 0x04
+CMD_NO_SPINUP = 0x08
+CMD_MULTIPLE = 0x10

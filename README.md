@@ -12,6 +12,7 @@ timing. It describes hardware and does not emulate it.
 | `atari7800` | 6502 | MARIA, TIA, RIOT |
 | `atarist` | 68000 | YM2149, MFP 68901 |
 | `spectrum48`, `spectrum128` | Z80 | ULA, AY-3-8912 |
+| `kim1` | 6502 | Two 6530s |
 | `vectrex` | 6809 | VIA |
 
 ## Python
@@ -39,7 +40,7 @@ m.with_labels("ram", "jumps")                          # names BASIC and the KER
 `no_std`, with no dependencies.
 
 ```toml
-retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.1.2" }
+retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.2.0" }
 ```
 
 ```rust
@@ -49,8 +50,17 @@ assert!(c64::SID_WINDOW.contains(0xD5E4));
 assert_eq!(region(0x35, 0xE000), Region::Ram);
 ```
 
+## Assembler and C
+
+`retrochipmap.export` writes names as a ca65, GNU or C include file.
+
+```sh
+python -m retrochipmap.export kim1 --labels ram,monitor --prefix KIM_ GETCH OUTCH USER_PAD=PORT
+```
+
 ## Docs
 
 - [Machine and chip files](docs/files.md), including boards of your own
 - [What reads answer](docs/reads.md)
+- [Include files](docs/export.md)
 - [Development and releases](docs/development.md)

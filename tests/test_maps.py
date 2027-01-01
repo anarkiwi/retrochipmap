@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from retrochipmap import ValuePart, cpu, labels, machine
-from retrochipmap import atari7800, atarist, c64, cbm1581
+from retrochipmap import atari7800, atarist, c64, cbm1541, cbm1571, cbm1581, chips, kim1
 
 
 @pytest.mark.parametrize(
@@ -246,3 +246,47 @@ def test_constants_resolve_to_their_names(name):
         suffixed = f"{label}_{direction.upper()}"
         address = getattr(module, suffixed if hasattr(module, suffixed) else label)
         assert target.resolve(space, address, direction).name == label
+
+
+@pytest.mark.parametrize(
+    "address,read,write",
+    [
+        (0x1700, "USER_PAD", "USER_PAD"),
+        (0x1708, "USER_PAD", "USER_PAD"),
+        (0x1706, "USER_CLKRDT", "USER_CLK64T"),
+        (0x1747, "SYSTEM_CLKRDI", "SYSTEM_CLKKT"),
+        (0x170E, "USER_CLKRDTI", "USER_CLK64TI"),
+        (0x1773, "SYSTEM_PBDD", "SYSTEM_PBDD"),
+        (0x1780, None, None),
+    ],
+)
+def test_kim1_registers(address, read, write):
+    for direction, name in (("read", read), ("write", write)):
+        reg = machine("kim1").resolve("memory", address, direction)
+        assert (reg and reg.name) == name
+
+
+def test_kim1():
+    target = machine("kim1")
+    regions = [target.spaces["memory"].region(a) for a in (0x3FF, 0x400, 0x17FF, 0x1C4F)]
+    assert regions == [("RAM", 0x3FF), None, ("RRIOT_RAM", 0x7F), ("MONITOR", 0x44F)]
+    ram, monitor = labels("kim1", "ram"), labels("kim1", "monitor")
+    assert ram["MODE"] == (0xFF, 1) and ram["NMIV"] == (0x17FA, 2) and ram["ID"] == (0x17F9, 1)
+    assert monitor["OUTCH"] == (0x1EA0, 1) and kim1.CPU_HZ == target.clocks["CPU_HZ"] == 10**6
+
+
+def test_board_wiring_and_chip_bits():
+    assert cbm1541.VIA1_PB_DATA_OUT == 2 and not hasattr(cbm1541, "VIA1_PA_FSDIR")
+    assert cbm1571.VIA1_PA_2MHZ == cbm1581.CIA_PRB_FSDIR == 0x20
+    assert cbm1581.CIA_ICR_SP == c64.CIA1_ICR_SP == 8 and not hasattr(c64, "CIA1_PRB_FSDIR")
+    assert cbm1581.WD_CMD_READ_SECTOR | cbm1581.WD_CMD_NO_SPINUP == 0x88
+    assert atari7800.CTRL_DMA_ON | atari7800.CTRL_WIDE_CHARACTERS == 0x50
+    fields = dict(machine("cbm1571").resolve("memory", 0x1801, "write").fields)
+    assert fields["VIA1_PA_SIDE"] == 4
+
+
+def test_names_of_registers_a_chip_lacks_are_refused():
+    with pytest.raises(ValueError, match="unknown registers"):
+        chips.placed({"chip": "via6522", "fields": {"PC": {"BIT": 1}}})
+    with pytest.raises(ValueError, match="wider"):
+        chips.chip({"size": 1, "registers": [{"at": 0, "names": "A"}], "values": {"A": {"B": 256}}})

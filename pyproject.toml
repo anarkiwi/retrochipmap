@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retrochipmap"
-version = "0.1.2"
+version = "0.2.0"
 description = "Hardware maps of retro machines: CPUs, chips, address decoding, banking and video timing"
 readme = "README.md"
 requires-python = ">=3.12"

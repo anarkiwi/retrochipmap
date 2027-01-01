@@ -4,5 +4,5 @@ cpu = "6507"
 regions = [[0x0080, 0x0100, "RIOT_RAM"], [0x0180, 0x0200, "RIOT_RAM"]]
 chips = [
   { chip = "tia", name = "TIA", prefix = "", select = [0x1080, 0x0000] },
-  { chip = "riot", name = "RIOT", prefix = "", select = [0x1280, 0x0280] },
+  { chip = "riot", name = "RIOT", prefix = "", select = [0x1280, 0x0280], fields = { SWCHB = { SWCHB_RESET = 0x01, SWCHB_SELECT = 0x02, SWCHB_COLOUR = 0x08, SWCHB_LEFT_DIFFICULTY = 0x40, SWCHB_RIGHT_DIFFICULTY = 0x80 }, SWCHA = { SWCHA_RIGHT_STICK = 0x0F, SWCHA_UP = 0x10, SWCHA_DOWN = 0x20, SWCHA_LEFT = 0x40, SWCHA_RIGHT = 0x80 } } },
 ]

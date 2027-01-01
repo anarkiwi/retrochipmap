@@ -1,0 +1,15 @@
+# KIM-1.
+source = "https://github.com/mamedev/mame/blob/master/src/mame/commodore/kim1.cpp"
+cpu = "6502"
+# The board repeats these wherever no expansion decodes the address.
+regions = [
+  [0x0000, 0x0400, "RAM"],
+  [0x1780, 0x1800, "RRIOT_RAM"],
+  [0x1800, 0x2000, "MONITOR"],
+]
+# The application connector's 6530-003, and the monitor's 6530-002.
+chips = [
+  { chip = "mos6530", name = "USER", select = [0xFFC0, 0x1700] },
+  { chip = "mos6530", name = "SYSTEM", select = [0xFFC0, 0x1740] },
+]
+clocks = { CPU_HZ = 1000000 }
