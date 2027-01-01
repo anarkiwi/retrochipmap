@@ -11,6 +11,7 @@ pub mod cbm1571;
 pub mod cbm1581;
 pub mod spectrum128;
 pub mod spectrum48;
+pub mod vectrex;
 
 /// A chip answers the addresses with `address & mask == base`, its `size` registers repeating.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
