@@ -1,6 +1,6 @@
 [package]
 name = "retrochipmap"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Hardware maps of retro machines: chips, address decoding, banking and video timing"
 license = "Apache-2.0"

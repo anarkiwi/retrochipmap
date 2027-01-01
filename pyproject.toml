@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retrochipmap"
-version = "0.1.0"
+version = "0.1.1"
 description = "Hardware maps of retro machines: CPUs, chips, address decoding, banking and video timing"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-keywords = ["6502", "6510", "6809", "z80", "c64", "atari2600", "atari7800", "spectrum", "memory-map"]
+keywords = ["6502", "6510", "6809", "68000", "z80", "c64", "atari2600", "atari7800", "atari-st", "spectrum", "memory-map"]
 classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",

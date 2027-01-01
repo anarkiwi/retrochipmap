@@ -5,6 +5,7 @@
 
 pub mod atari2600;
 pub mod atari7800;
+pub mod atarist;
 pub mod c64;
 pub mod cbm1541;
 pub mod cbm1571;
