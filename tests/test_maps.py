@@ -157,6 +157,16 @@ def test_spectrum_ports():
             target.resolve(*bad)
 
 
+def test_vectrex():
+    target = machine("vectrex")
+    memory = target.spaces["memory"]
+    assert target.cpu.byte_order == "big" and target.cpu.vectors["RESET"] == 0xFFFE
+    assert memory.resolve(0xD00D, "read").name == "VIA_IFR"
+    assert memory.resolve(0xD7F1, "write").name == "VIA_PA"
+    assert memory.resolve(0xD800, "read") is None
+    assert memory.volatile == ((0xD000, 0xE000),) and memory.region(0xC880) == ("RAM", 0x80)
+
+
 def test_cpus():
     assert cpu("6809").byte_order == "big" and cpu("6809").vectors["FIRQ"] == 0xFFF6
     assert cpu("6510").vectors["IRQ"] == c64.CPU_IRQ_VECTOR == 0xFFFE
@@ -173,7 +183,7 @@ def test_constants():
 
 
 @pytest.mark.parametrize(
-    "name", "atari2600 atari7800 c64 cbm1541 cbm1571 cbm1581 spectrum48 spectrum128".split()
+    "name", "atari2600 atari7800 c64 cbm1541 cbm1571 cbm1581 spectrum48 spectrum128 vectrex".split()
 )
 def test_constants_resolve_to_their_names(name):
     """Every register a machine resolves is a constant at an address that resolves to it."""

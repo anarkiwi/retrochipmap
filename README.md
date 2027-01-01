@@ -11,8 +11,7 @@ timing. It describes hardware and does not emulate it.
 | `atari2600` | 6507 | TIA, RIOT |
 | `atari7800` | 6502 | MARIA, TIA, RIOT |
 | `spectrum48`, `spectrum128` | Z80 | ULA, AY-3-8912 |
-
-The 6809 is described as a CPU for boards of your own.
+| `vectrex` | 6809 | VIA |
 
 ## Python
 

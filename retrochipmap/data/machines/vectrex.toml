@@ -1,0 +1,11 @@
+# Vectrex.
+source = "http://www.playvectrex.com/designit/chrissalo/bios.asm"
+cpu = "6809"
+# Both the VIA and the RAM answer here.
+volatile = [[0xD800, 0xE000]]
+regions = [
+  [0x0000, 0x8000, "CARTRIDGE"],
+  [0xC800, 0xCC00, "RAM"],
+  [0xE000, 0x10000, "SYSTEM_ROM"],
+]
+chips = [{ chip = "via6522", name = "VIA", select = [0xF800, 0xD000] }]
