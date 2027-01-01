@@ -39,7 +39,7 @@ m.with_labels("ram", "jumps")                          # names BASIC and the KER
 `no_std`, with no dependencies.
 
 ```toml
-retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.1.1" }
+retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.1.2" }
 ```
 
 ```rust
