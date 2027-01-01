@@ -12,3 +12,31 @@ reads = [
   { at = 0x0D, kind = "rule", rule = "cia_icr", live = 0x9F, ack = true },
   { at = 0x0E, count = 2, kind = "latch", latch = 0xEF },
 ]
+
+[fields.ICR]
+ICR_TA = 0x01
+ICR_TB = 0x02
+ICR_ALARM = 0x04
+ICR_SP = 0x08
+ICR_FLAG = 0x10
+ICR_SET = 0x80
+
+[fields.CRA]
+CRA_START = 0x01
+CRA_PBON = 0x02
+CRA_TOGGLE = 0x04
+CRA_ONESHOT = 0x08
+CRA_LOAD = 0x10
+CRA_CNT = 0x20
+CRA_SPOUT = 0x40
+CRA_50HZ = 0x80
+
+[fields.CRB]
+CRB_START = 0x01
+CRB_PBON = 0x02
+CRB_TOGGLE = 0x04
+CRB_ONESHOT = 0x08
+CRB_LOAD = 0x10
+CRB_CNT = 0x20
+CRB_TA = 0x40
+CRB_ALARM = 0x80

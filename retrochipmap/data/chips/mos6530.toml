@@ -1,0 +1,9 @@
+# MOS 6530 RRIOT: ports and timer, its registers by the KIM-1 monitor's names. A3 enables the
+# timer's interrupt. Its RAM and ROM have selects of their own.
+size = 0x10
+both = [{ at = 0x00, mask = 0x07, names = "PAD PADD PBD PBDD" }]
+read = [{ at = 0x04, mask = 0x0D, names = "CLKRDT" }, { at = 0x0C, mask = 0x0D, names = "CLKRDTI" }, { at = 0x05, mask = 0x05, names = "CLKRDI" }]
+write = [
+  { at = 0x04, mask = 0x0F, names = "CLK1T CLK8T CLK64T CLKKT" },
+  { at = 0x0C, mask = 0x0F, names = "CLK1TI CLK8TI CLK64TI CLKKTI" },
+]

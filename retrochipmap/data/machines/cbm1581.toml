@@ -3,6 +3,7 @@ source = "https://github.com/anarkiwi/vagrant-moses/tree/v0.72.0"
 cpu = "6502"
 regions = [[0x0000, 0x2000, "RAM"], [0x8000, 0x10000, "ROM"]]
 chips = [
-  { chip = "cia6526", name = "CIA", select = [0xE000, 0x4000] },
+  { chip = "cia6526", name = "CIA", select = [0xE000, 0x4000], fields = { PRA = { PRA_SIDE = 0x01, PRA_READY = 0x02, PRA_MOTOR = 0x04, PRA_DEVICE = 0x18, PRA_POWER_LED = 0x20, PRA_LED = 0x40, PRA_DISK_CHANGE = 0x80 }, PRB = { PRB_DATA_IN = 0x01, PRB_DATA_OUT = 0x02, PRB_CLK_IN = 0x04, PRB_CLK_OUT = 0x08, PRB_ATNA = 0x10, PRB_FSDIR = 0x20, PRB_WPRT = 0x40, PRB_ATN_IN = 0x80 } } },
   { chip = "wd177x", name = "WD", select = [0xE000, 0x6000] },
 ]
+clocks = { CPU_HZ = 2000000 }

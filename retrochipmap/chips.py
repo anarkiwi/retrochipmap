@@ -1,6 +1,6 @@
 """Chip files: a chip's registers by offset, their bits and what they answer."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from importlib.resources import files
 import tomllib
@@ -11,7 +11,7 @@ from .rules import RULES
 _ROW = frozenset({"at", "names", "mask"})
 _READ = frozenset({"at", "count", "kind", "rule", "latch", "ones", "live", "ack"})
 _CHIP = frozenset(
-    "size writable registers groups parts fields reads both read write indexed".split()
+    "size writable registers groups parts fields values reads both read write indexed".split()
 )
 
 
@@ -104,7 +104,8 @@ class Chip:  # pylint: disable=too-many-instance-attributes
     """A chip's registers by offset, before a machine places and prefixes them.
 
     ``names`` are the registers read and written alike, outside ``groups``. ``rules`` are
-    ``(direction, mask, offset, name)`` for a chip whose reads and writes differ.
+    ``(direction, mask, offset, name)`` for a chip whose reads and writes differ. ``values`` are
+    named numbers by the register that takes them.
     """
 
     size: int
@@ -113,6 +114,7 @@ class Chip:  # pylint: disable=too-many-instance-attributes
     rules: tuple[tuple[str, int, int, str], ...] = ()
     parts: dict = field(default_factory=dict)
     fields: dict = field(default_factory=dict)
+    values: dict = field(default_factory=dict)
     reads: dict = field(default_factory=dict)
     indexed: tuple[str, str, tuple[str, ...]] | None = None
     writable: int | None = None
@@ -142,6 +144,13 @@ def _fields(table):
         if any(a & b for i, a in enumerate(masks) for b in masks[:i]):
             raise ValueError(f"overlapping fields of {reg}")
     return {reg: tuple(bits.items()) for reg, bits in table.items()}
+
+
+def _values(table):
+    """``{register: {name: number}}``, each a byte."""
+    if wrong := [n for row in table.values() for n, v in row.items() if not 0 <= v <= 0xFF]:
+        raise ValueError(f"values wider than a register: {wrong}")
+    return table
 
 
 def _rules(table, size):
@@ -195,15 +204,30 @@ def chip(table):
         rules,
         _parts(table.get("parts", ())),
         _fields(table.get("fields", {})),
+        _values(table.get("values", {})),
         read_rows(table.get("reads", ()), size),
         _indexed(table.get("indexed")),
         table.get("writable"),
     )
-    known = {n for _, n in names} | {n for g in groups for n in g.names} | {r[3] for r in rules}
     selects = set(out.indexed[:2]) if out.indexed else set()
-    if unknown := (out.parts.keys() | out.fields.keys() | selects) - known:
-        raise ValueError(f"unknown registers: {sorted(unknown)}")
+    _known(out, out.parts.keys() | out.fields.keys() | out.values.keys() | selects)
     return out
+
+
+def _known(target, registers):
+    """Refuse ``registers`` that chip ``target`` does not have."""
+    known = {n for _, n in target.names} | {r[3] for r in target.rules}
+    if unknown := registers - known - {n for g in target.groups for n in g.names}:
+        raise ValueError(f"unknown registers: {sorted(unknown)}")
+
+
+def placed(place, local=()):
+    """The chip a machine's ``place`` names, one of its ``local`` chips or packaged, with the
+    fields the board's wiring gives its registers."""
+    target = local[place["chip"]] if place["chip"] in local else builtin(place["chip"])
+    wired = _fields(place.get("fields", {}))
+    _known(target, wired.keys())
+    return replace(target, fields={**target.fields, **wired}) if wired else target
 
 
 def _indexed(table):
@@ -219,4 +243,4 @@ def builtin(name):
     return chip(packaged("chips", name + ".toml"))
 
 
-__all__ = ["Chip", "Group", "Read", "builtin", "chip"]
+__all__ = ["Chip", "Group", "Read", "builtin", "chip", "placed"]

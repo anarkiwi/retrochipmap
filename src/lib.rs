@@ -10,6 +10,7 @@ pub mod c64;
 pub mod cbm1541;
 pub mod cbm1571;
 pub mod cbm1581;
+pub mod kim1;
 pub mod spectrum128;
 pub mod spectrum48;
 pub mod vectrex;

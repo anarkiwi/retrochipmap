@@ -11,8 +11,10 @@ from .chips import only, packaged
 from .reads import Model, Named, ValuePart
 from .timing import Video
 
-_MACHINE = frozenset("source cpu volatile regions elapsed chips chip banking video".split())
-_PLACE = frozenset("chip name prefix select space only reads fixed volatile lines inverted".split())
+_MACHINE = frozenset("source cpu volatile regions elapsed chips chip banking video clocks".split())
+_PLACE = frozenset(
+    "chip name prefix select space only reads fields fixed volatile lines inverted".split()
+)
 _SPACES = ("memory", "port")
 
 
@@ -157,9 +159,10 @@ class Space:
 
 
 @dataclass(frozen=True)
-class Machine:
+class Machine:  # pylint: disable=too-many-instance-attributes
     """A machine's address spaces, banking and timing. ``chips`` places each chip by name as
-    ``(space, window)``; ``video`` has each standard's :class:`~.timing.Video`."""
+    ``(space, window)``; ``video`` has each standard's :class:`~.timing.Video` and ``clocks``
+    other rates in Hz."""
 
     name: str
     source: str
@@ -168,6 +171,7 @@ class Machine:
     chips: dict[str, tuple[str, Window]]
     banking: Banking | None = None
     video: dict[str, Video] = field(default_factory=dict)
+    clocks: dict[str, int] = field(default_factory=dict)
 
     def with_banks(self, name, extras, *, space="memory"):
         """Add copies of chip ``name`` at the base addresses ``extras``, numbered from 2."""
@@ -393,7 +397,7 @@ def parse(name, table):
         place = {"prefix": place["name"] + "_", "space": "memory", **place}
         if place["space"] not in _SPACES or place["name"] in placed:
             raise ValueError(f"invalid space or repeated name of {place['name']}")
-        chip = local.get(place["chip"]) or chips.builtin(place["chip"])
+        chip = chips.placed(place, local)
         window = _window(place, chip, processor.top)
         spaces.setdefault(place["space"], _Builder(processor.top)).place(chip, place, window)
         placed[place["name"]] = place["space"], window
@@ -412,6 +416,7 @@ def parse(name, table):
         placed,
         _banking(table["banking"], processor.top) if "banking" in table else None,
         {key: Video(**row) for key, row in table.get("video", {}).items()},
+        dict(table.get("clocks", {})),
     )
 
 

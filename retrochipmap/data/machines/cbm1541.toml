@@ -3,6 +3,7 @@ source = "https://github.com/anarkiwi/vagrant-moses/tree/v0.72.0"
 cpu = "6502"
 regions = [[0x0000, 0x0800, "RAM"], [0xC000, 0x10000, "ROM"]]
 chips = [
-  { chip = "via6522", name = "VIA1", select = [0x9C00, 0x1800] },
-  { chip = "via6522", name = "VIA2", select = [0x9C00, 0x1C00] },
+  { chip = "via6522", name = "VIA1", select = [0x9C00, 0x1800], fields = { PB = { PB_DATA_IN = 0x01, PB_DATA_OUT = 0x02, PB_CLK_IN = 0x04, PB_CLK_OUT = 0x08, PB_ATNA = 0x10, PB_DEVICE = 0x60, PB_ATN_IN = 0x80 } } },
+  { chip = "via6522", name = "VIA2", select = [0x9C00, 0x1C00], fields = { PB = { PB_STEP = 0x03, PB_MOTOR = 0x04, PB_LED = 0x08, PB_WPRT = 0x10, PB_DENSITY = 0x60, PB_SYNC = 0x80 } } },
 ]
+clocks = { CPU_HZ = 1000000 }
