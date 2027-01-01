@@ -1,0 +1,19 @@
+# Atari 7800 in its native mode. MARIA takes the addresses of most TIA registers.
+source = "https://7800.8bitdev.org/index.php/7800_Software_Guide#APPENDIX_1:_7800_MEMORY_MAP"
+cpu = "6502"
+regions = [
+  [0x0040, 0x0100, "ZERO_PAGE"],
+  [0x0140, 0x0200, "STACK"],
+  [0x0480, 0x0500, "RIOT_RAM"],
+  [0x1800, 0x2800, "RAM"],
+]
+chips = [
+  { chip = "inptctrl", name = "MODE", prefix = "", select = [0xFCFF, 0x0001] },
+  { chip = "tia", name = "TIA", prefix = "", select = [0xFCE0, 0x0000], only = "INPT0 INPT1 INPT2 INPT3 INPT4 INPT5 AUDC0 AUDC1 AUDF0 AUDF1 AUDV0 AUDV1" },
+  { chip = "maria", name = "MARIA", prefix = "", select = [0xFCE0, 0x0020] },
+  { chip = "riot", name = "RIOT", prefix = "", select = [0xFE80, 0x0280] },
+]
+
+[chip.inptctrl]
+size = 1
+write = [{ at = 0, names = "INPTCTRL" }]

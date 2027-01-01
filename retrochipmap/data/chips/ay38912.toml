@@ -1,0 +1,9 @@
+# General Instrument AY-3-8912. Its one address line is BC1, and BDIR a write.
+size = 2
+read = [{ at = 1, names = "DATA" }]
+write = [{ at = 0, names = "DATA SELECT" }]
+
+[indexed]
+select = "SELECT"
+data = "DATA"
+names = "A_PERIOD_LO A_PERIOD_HI B_PERIOD_LO B_PERIOD_HI C_PERIOD_LO C_PERIOD_HI NOISE_PERIOD MIXER A_VOLUME B_VOLUME C_VOLUME ENVELOPE_PERIOD_LO ENVELOPE_PERIOD_HI ENVELOPE_SHAPE IO_A IO_B"

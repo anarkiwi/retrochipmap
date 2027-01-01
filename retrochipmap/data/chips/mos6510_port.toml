@@ -1,0 +1,7 @@
+# The 6510's on-chip port.
+size = 2
+registers = [{ at = 0, names = "DDR PORT" }]
+reads = [
+  { at = 0, kind = "latch" },
+  { at = 1, kind = "rule", rule = "mos6510_port" },
+]

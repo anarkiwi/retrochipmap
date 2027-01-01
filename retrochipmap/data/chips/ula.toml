@@ -1,0 +1,4 @@
+# ZX Spectrum ULA.
+size = 1
+read = [{ at = 0, names = "KEYBOARD_EAR" }]
+write = [{ at = 0, names = "BORDER_MIC_SPEAKER" }]

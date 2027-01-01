@@ -1,0 +1,34 @@
+# Commodore 64.
+source = "https://github.com/anarkiwi/vagrant-moses/tree/v0.72.0"
+cpu = "6510"
+# The expansion port's two I/O pages.
+volatile = [[0xDE00, 0xE000]]
+# An access's cycle within its instruction varies by two. The VIC-II's DMA at most doubles a
+# span, plus two raster lines.
+elapsed = { slip = 2, scale = 2, extra = 126 }
+chips = [
+  { chip = "mos6510_port", name = "CPU_PORT", prefix = "CPU_", select = [0xFFFE, 0x0000], fixed = true, volatile = false },
+  { chip = "vicii", name = "VIC", select = [0xFC00, 0xD000] },
+  { chip = "sid", name = "SID", select = [0xFC00, 0xD400] },
+  { chip = "colour_ram", name = "COLOUR_RAM", prefix = "", select = [0xFC00, 0xD800] },
+  { chip = "cia6526", name = "CIA1", select = [0xFF00, 0xDC00] },
+  # A read of port B strobes PC2 on the user port.
+  { chip = "cia6526", name = "CIA2", select = [0xFF00, 0xDD00], reads = [{ at = 0x01, kind = "status", ack = true }] },
+]
+
+# The regions are by the port's low bits: LORAM, HIRAM and CHAREN.
+[banking]
+direction = 0x0000
+data = 0x0001
+mask = 0x07
+reset = [0x2F, 0x37]
+windows = [
+  { at = [0xA000, 0xC000], regions = ["ram", "ram", "ram", "basic", "ram", "ram", "ram", "basic"] },
+  { at = [0xD000, 0xE000], regions = ["ram", "chargen", "chargen", "chargen", "ram", "io", "io", "io"] },
+  { at = [0xE000, 0x10000], regions = ["ram", "ram", "kernal", "kernal", "ram", "ram", "kernal", "kernal"] },
+]
+
+# `kernal_latch` is the CIA 1 timer A latch the KERNAL leaves for its 60 Hz interrupt.
+[video]
+PAL = { clock_hz = 985248, lines = 312, cycles_per_line = 63, kernal_latch = 0x4025 }
+NTSC = { clock_hz = 1022727, lines = 263, cycles_per_line = 65, kernal_latch = 0x4295 }

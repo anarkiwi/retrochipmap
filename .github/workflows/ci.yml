@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    env:
+      IMAGE: retrochipmap:${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          build-args: PYTHON_VERSION=${{ matrix.python }}
+          tags: ${{ env.IMAGE }}
+          load: true
+          cache-from: type=gha,scope=map-${{ matrix.python }}
+          cache-to: type=gha,scope=map-${{ matrix.python }},mode=max
+      - name: Check formatting and lint
+        run: |
+          docker run --rm --network none -w /src "$IMAGE" black --check retrochipmap tests tools
+          docker run --rm --network none -w /src "$IMAGE" pylint retrochipmap tests tools
+      - name: Check duplicate behaviour
+        run: docker run --rm --network none -w /src "$IMAGE" pysayme check --behaviour
+      - name: Test
+        run: docker run --rm --network none "$IMAGE"
+      - name: Test installed wheel
+        run: |
+          docker run --rm --network none -w / "$IMAGE" python -c \
+            'from retrochipmap import c64, labels, machine; assert machine("c64").resolve("memory", c64.SID_MODE_VOL, "write"); labels("c64", "ram")'
+      - name: Collect release distributions
+        if: github.event_name == 'release' && matrix.python == '3.12'
+        run: |
+          container=$(docker create "$IMAGE")
+          trap 'docker rm "$container"' EXIT
+          docker cp "$container:/dist" dist
+          version=$(docker run --rm --network none "$IMAGE" python -c 'from importlib.metadata import version; print(version("retrochipmap"))')
+          test "$GITHUB_REF_NAME" = "v$version"
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'release' && matrix.python == '3.12'
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error

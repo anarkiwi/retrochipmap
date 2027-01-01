@@ -1,0 +1,8 @@
+# Commodore 1581 disk drive.
+source = "https://github.com/anarkiwi/vagrant-moses/tree/v0.72.0"
+cpu = "6502"
+regions = [[0x0000, 0x2000, "RAM"], [0x8000, 0x10000, "ROM"]]
+chips = [
+  { chip = "cia6526", name = "CIA", select = [0xE000, 0x4000] },
+  { chip = "wd177x", name = "WD", select = [0xE000, 0x6000] },
+]
