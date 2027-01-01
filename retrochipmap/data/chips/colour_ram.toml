@@ -1,0 +1,4 @@
+# The C64's 1K of 4-bit colour RAM, its high nybble undriven.
+size = 0x400
+registers = [{ at = 0, names = "COLOUR_RAM" }]
+reads = [{ at = 0, count = 0x400, kind = "latch", latch = 0x0F, live = 0xF0 }]

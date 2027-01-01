@@ -1,0 +1,11 @@
+.claude/
+.agent-tmp/
+/target/
+/build/
+/dist/
+*.egg-info/
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage*
+.ruff_cache/

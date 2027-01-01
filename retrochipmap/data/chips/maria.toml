@@ -1,0 +1,7 @@
+# Atari MARIA.
+size = 0x20
+read = [{ at = 0x08, names = "MSTAT" }]
+write = [
+  { at = 0x00, names = "BACKGRND P0C1 P0C2 P0C3 WSYNC P1C1 P1C2 P1C3" },
+  { at = 0x09, names = "P2C1 P2C2 P2C3 DPPH P3C1 P3C2 P3C3 DPPL P4C1 P4C2 P4C3 CHARBASE P5C1 P5C2 P5C3 OFFSET P6C1 P6C2 P6C3 CTRL P7C1 P7C2 P7C3" },
+]

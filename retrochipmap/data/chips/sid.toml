@@ -1,0 +1,27 @@
+# MOS 6581 and 8580 SID.
+size = 0x20
+writable = 25
+registers = [
+  { at = 0x15, names = "FC_LO FC_HI RES_FILT MODE_VOL" },
+  { at = 0x19, names = "POTX POTY OSC3 ENV3" },
+]
+groups = [
+  { at = 0, stride = 7, count = 3, selector = "voice", names = "V_FREQ_LO V_FREQ_HI V_PW_LO V_PW_HI V_CTRL V_AD V_SR" },
+]
+parts = [
+  { name = "V_FREQ", width = 16, lo = "V_FREQ_LO", hi = "V_FREQ_HI", low_bits = 8 },
+  { name = "V_PW", width = 12, lo = "V_PW_LO", hi = "V_PW_HI", low_bits = 8 },
+  { name = "FC", width = 11, lo = "FC_LO", hi = "FC_HI", low_bits = 3 },
+]
+reads = [
+  { at = 0x00, count = 0x1B, kind = "write_only" },
+  { at = 0x1B, kind = "rule", rule = "sid_osc3" },
+  { at = 0x1C, count = 4, kind = "write_only" },
+]
+
+[fields]
+V_CTRL = { V_GATE = 0x01, V_SYNC = 0x02, V_RING_MOD = 0x04, V_TEST = 0x08, V_WAVEFORM = 0xF0 }
+V_AD = { V_ATTACK = 0xF0, V_DECAY = 0x0F }
+V_SR = { V_SUSTAIN = 0xF0, V_RELEASE = 0x0F }
+RES_FILT = { RESONANCE = 0xF0, FILTER_ROUTING = 0x0F }
+MODE_VOL = { VOICE3_OFF = 0x80, FILTER_MODE = 0x70, VOLUME = 0x0F }

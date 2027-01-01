@@ -1,0 +1,24 @@
+# MOS 6567 and 6569 VIC-II.
+size = 0x40
+registers = [
+  { at = 0x00, names = "SP0X SP0Y SP1X SP1Y SP2X SP2Y SP3X SP3Y SP4X SP4Y SP5X SP5Y SP6X SP6Y SP7X SP7Y" },
+  { at = 0x10, names = "MSIGX SCROLY RASTER LPENX LPENY SPENA SCROLX YXPAND VMCSB VICIRQ IRQMSK SPBGPR SPMC XXPAND SPSPCL SPBGCL" },
+  { at = 0x20, names = "EXTCOL BGCOL0 BGCOL1 BGCOL2 BGCOL3 SPMC0 SPMC1" },
+  { at = 0x27, names = "SP0COL SP1COL SP2COL SP3COL SP4COL SP5COL SP6COL SP7COL" },
+]
+reads = [
+  { at = 0x00, count = 0x11, kind = "latch" },
+  { at = 0x11, kind = "counter", latch = 0x7F, live = 0x80 },
+  { at = 0x12, kind = "counter" },
+  { at = 0x13, count = 2, kind = "write_only" },
+  { at = 0x15, kind = "latch" },
+  { at = 0x16, kind = "latch", latch = 0x3F, live = 0xC0 },
+  { at = 0x17, kind = "latch" },
+  { at = 0x18, kind = "latch", latch = 0xFE, live = 0x01 },
+  { at = 0x19, kind = "rule", rule = "vic_irq", ones = 0x70, live = 0x8F },
+  { at = 0x1A, kind = "latch", latch = 0x0F, ones = 0xF0 },
+  { at = 0x1B, count = 3, kind = "latch" },
+  { at = 0x1E, count = 2, kind = "status", ack = true },
+  { at = 0x20, count = 0x0F, kind = "latch", latch = 0x0F, ones = 0xF0 },
+  { at = 0x2F, count = 0x11, kind = "write_only", ones = 0xFF, live = 0x00 },
+]

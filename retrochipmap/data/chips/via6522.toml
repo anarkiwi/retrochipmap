@@ -1,0 +1,3 @@
+# MOS 6522 VIA.
+size = 0x10
+registers = [{ at = 0, names = "PB PA DDRB DDRA T1CL T1CH T1LL T1LH T2CL T2CH SR ACR PCR IFR IER PANH" }]

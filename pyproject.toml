@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retrochipmap"
+version = "0.1.0"
+description = "Hardware maps of retro machines: CPUs, chips, address decoding, banking and video timing"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["6502", "6510", "6809", "z80", "c64", "atari2600", "atari7800", "spectrum", "memory-map"]
+classifiers = [
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Emulators",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/anarkiwi/retrochipmap"
+
+[project.optional-dependencies]
+dev = [
+    "black",
+    "build",
+    "pylint",
+    "pysayme>=0.17",
+    "pytest",
+    "pytest-cov",
+    "pytest-timeout",
+    "pytest-xdist",
+]
+
+[tool.setuptools]
+packages = ["retrochipmap"]
+
+[tool.setuptools.package-data]
+retrochipmap = ["py.typed", "data/*.toml", "data/*/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+timeout = 60
+
+[tool.coverage.run]
+source = ["retrochipmap"]
+
+[tool.black]
+line-length = 100
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint."messages control"]
+disable = [
+    "duplicate-code",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "too-many-arguments",
+    "too-many-locals",
+    "too-many-positional-arguments",
+]
+
+[tool.pysayme]
+roots = ["retrochipmap", "tests", "tools"]
+strict-roots = true
+strict-reasons = true
+behaviour = true

@@ -1,0 +1,3 @@
+# Western Digital WD1770 and WD1772 floppy disk controllers.
+size = 4
+registers = [{ at = 0, names = "STATUS TRACK SECTOR DATA" }]

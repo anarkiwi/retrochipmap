@@ -1,0 +1,35 @@
+# Each CPU's address bus and byte order. `vectors` hold a pointer to the handler; `entries` are
+# addresses the CPU starts executing at.
+
+[6502]
+address_bits = 16
+byte_order = "little"
+vectors = { NMI = 0xFFFA, RESET = 0xFFFC, IRQ = 0xFFFE }
+
+[6507]
+address_bits = 13
+byte_order = "little"
+vectors = { NMI = 0xFFFA, RESET = 0xFFFC, IRQ = 0xFFFE }
+
+[6510]
+address_bits = 16
+byte_order = "little"
+vectors = { NMI = 0xFFFA, RESET = 0xFFFC, IRQ = 0xFFFE }
+
+[6809]
+address_bits = 16
+byte_order = "big"
+
+[6809.vectors]
+SWI3 = 0xFFF2
+SWI2 = 0xFFF4
+FIRQ = 0xFFF6
+IRQ = 0xFFF8
+SWI = 0xFFFA
+NMI = 0xFFFC
+RESET = 0xFFFE
+
+[z80]
+address_bits = 16
+byte_order = "little"
+entries = { RESET = 0x0000, INT = 0x0038, NMI = 0x0066 }

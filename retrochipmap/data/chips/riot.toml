@@ -1,0 +1,9 @@
+# MOS 6532 RIOT, its registers by their Atari names. A4 selects the timer on a write.
+size = 0x20
+both = [{ at = 0x00, mask = 0x07, names = "SWCHA SWACNT SWCHB SWBCNT" }]
+read = [{ at = 0x04, mask = 0x05, names = "INTIM INSTAT" }]
+write = [
+  { at = 0x04, mask = 0x14, names = "PA7" },
+  { at = 0x14, mask = 0x1F, names = "TIM1T TIM8T TIM64T T1024T" },
+  { at = 0x1C, mask = 0x1F, names = "TIM1TI TIM8TI TIM64TI T1024TI" },
+]

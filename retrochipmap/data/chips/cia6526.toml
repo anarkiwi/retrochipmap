@@ -1,0 +1,14 @@
+# MOS 6526 CIA.
+size = 0x10
+registers = [{ at = 0, names = "PRA PRB DDRA DDRB TALO TAHI TBLO TBHI TOD10 TODSEC TODMIN TODHR SDR ICR CRA CRB" }]
+reads = [
+  { at = 0x00, count = 2, kind = "write_only" },
+  { at = 0x02, count = 2, kind = "latch" },
+  { at = 0x04, count = 4, kind = "write_only" },
+  { at = 0x08, kind = "status", ack = true },
+  { at = 0x09, count = 2, kind = "write_only" },
+  { at = 0x0B, kind = "status", ack = true },
+  { at = 0x0C, kind = "write_only" },
+  { at = 0x0D, kind = "rule", rule = "cia_icr", live = 0x9F, ack = true },
+  { at = 0x0E, count = 2, kind = "latch", latch = 0xEF },
+]

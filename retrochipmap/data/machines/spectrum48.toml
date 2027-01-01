@@ -1,0 +1,13 @@
+# ZX Spectrum 48K.
+source = "https://worldofspectrum.org/faq/reference/48kreference.htm"
+cpu = "z80"
+regions = [
+  [0x0000, 0x4000, "ROM"],
+  [0x4000, 0x5800, "SCREEN_BITMAP"],
+  [0x5800, 0x5B00, "SCREEN_ATTRIBUTES"],
+  [0x5B00, 0x10000, "RAM"],
+]
+chips = [{ chip = "ula", name = "ULA", space = "port", select = [0x0001, 0x0000] }]
+
+[video]
+PAL = { clock_hz = 3500000, lines = 312, cycles_per_line = 224 }

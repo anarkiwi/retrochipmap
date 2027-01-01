@@ -1,0 +1,23 @@
+# ZX Spectrum 128K. The AY-3-8912 and the bank port are matched at odd addresses only, as an
+# access that selects two chips has one name.
+source = "https://worldofspectrum.org/faq/reference/128kreference.htm"
+cpu = "z80"
+regions = [
+  [0x0000, 0x4000, "ROM"],
+  [0x4000, 0x5800, "SCREEN_BITMAP"],
+  [0x5800, 0x5B00, "SCREEN_ATTRIBUTES"],
+  [0x5B00, 0xC000, "RAM"],
+  [0xC000, 0x10000, "RAM_BANK"],
+]
+chips = [
+  { chip = "ula", name = "ULA", space = "port", select = [0x0001, 0x0000] },
+  { chip = "bank_port", name = "MEMORY", space = "port", select = [0x8003, 0x0001] },
+  { chip = "ay38912", name = "AY", space = "port", select = [0x8003, 0x8001], lines = [14] },
+]
+
+[chip.bank_port]
+size = 1
+write = [{ at = 0, names = "BANK" }]
+
+[video]
+PAL = { clock_hz = 3546900, lines = 311, cycles_per_line = 228 }

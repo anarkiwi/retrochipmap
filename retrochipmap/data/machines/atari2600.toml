@@ -1,0 +1,8 @@
+# Atari 2600.
+source = "https://www.astro.physik.uni-potsdam.de/~mwendt/2600scene/specs.html"
+cpu = "6507"
+regions = [[0x0080, 0x0100, "RIOT_RAM"], [0x0180, 0x0200, "RIOT_RAM"]]
+chips = [
+  { chip = "tia", name = "TIA", prefix = "", select = [0x1080, 0x0000] },
+  { chip = "riot", name = "RIOT", prefix = "", select = [0x1280, 0x0280] },
+]

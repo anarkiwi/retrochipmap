@@ -1,0 +1,9 @@
+# The DOS job queue in the drive's RAM: job codes, their track and sector pairs, and the buffers a job
+# works on.
+
+[ram]
+cells = [
+  { at = 0x0000, names = "JOB0 JOB1 JOB2 JOB3 JOB4 JOB5" },
+  { at = 0x0006, names = "TRACK0 SECTOR0 TRACK1 SECTOR1 TRACK2 SECTOR2 TRACK3 SECTOR3 TRACK4 SECTOR4 TRACK5 SECTOR5" },
+  { at = 0x0300, names = "BUF0:256 BUF1:256 BUF2:256 BUF3:256 BUF4:256" },
+]
