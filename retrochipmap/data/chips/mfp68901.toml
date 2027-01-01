@@ -1,0 +1,3 @@
+# Motorola MC68901 multi-function peripheral.
+size = 32
+both = [{ at = 0, names = "GPDR AER DDR IERA IERB IPRA IPRB ISRA ISRB IMRA IMRB VR TACR TBCR TCDCR TADR TBDR TCDR TDDR SCR UCR RSR TSR UDR" }]

@@ -1,0 +1,18 @@
+# Atari ST. The YM2149 is an AY-3-8912 with a second port. Its odd addresses are not named, as
+# they reach it only in byte accesses, and a word access is an even byte and an odd one.
+source = "https://github.com/hatari/hatari/blob/main/src/ioMemTabST.c"
+cpu = "68000"
+# The I/O area.
+volatile = [[0xFF8000, 0x1000000]]
+regions = [
+  [0x000000, 0x400000, "RAM"],
+  [0xFA0000, 0xFC0000, "CARTRIDGE"],
+  [0xFC0000, 0xFF0000, "TOS_ROM"],
+]
+chips = [
+  { chip = "ay38912", name = "YM", select = [0xFFFF01, 0xFF8800], lines = [1], inverted = [1] },
+  { chip = "mfp68901", name = "MFP", select = [0xFFFFC1, 0xFFFA01], lines = [1, 2, 3, 4, 5] },
+]
+
+[video]
+PAL = { clock_hz = 8021247, lines = 313, cycles_per_line = 512 }

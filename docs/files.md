@@ -35,6 +35,7 @@ the whole window.
 | `space` | `"memory"` unless `"port"` |
 | `only` | The registers that are decoded, of a chip with `read` and `write` rows |
 | `lines` | The address line each of the chip's own lines is on, where they are not the lowest |
+| `inverted` | The address lines that reach the chip inverted |
 | `reads` | Rows that replace the chip's |
 | `fixed` | The registers keep their identity in storage, such as a CPU port |
 | `volatile` | `false` where accesses are not device accesses |

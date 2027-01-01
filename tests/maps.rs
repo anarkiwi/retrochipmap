@@ -1,5 +1,5 @@
 use retrochipmap::c64::{region, Region};
-use retrochipmap::{atari7800, c64, cbm1541, cbm1571, cbm1581};
+use retrochipmap::{atari7800, atarist, c64, cbm1541, cbm1571, cbm1581};
 
 #[test]
 fn windows() {
@@ -42,4 +42,8 @@ fn reads_and_timing() {
     assert!(c64::CIA1_READS[0x0D].ack && !c64::CIA1_READS[1].ack && c64::CIA2_READS[1].ack);
     assert_eq!(c64::PAL.cycles_per_frame(), 19656);
     assert_eq!((atari7800::AUDC0, atari7800::INTIM), (0x15, 0x284));
+    assert_eq!(
+        (atarist::YM_SELECT, atarist::MFP_IERA),
+        (0xFF8800, 0xFFFA07)
+    );
 }

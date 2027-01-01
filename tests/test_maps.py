@@ -1,11 +1,13 @@
 """The packaged maps against facts stated independently of their files."""
 
 from importlib import import_module
+from importlib.resources import files
+from types import SimpleNamespace
 
 import pytest
 
 from retrochipmap import ValuePart, cpu, labels, machine
-from retrochipmap import atari7800, c64, cbm1581
+from retrochipmap import atari7800, atarist, c64, cbm1581
 
 
 @pytest.mark.parametrize(
@@ -167,10 +169,55 @@ def test_vectrex():
     assert memory.volatile == ((0xD000, 0xE000),) and memory.region(0xC880) == ("RAM", 0x80)
 
 
+@pytest.mark.parametrize(
+    "address,read,write",
+    [
+        (0xFF8800, "YM_DATA", "YM_SELECT"),
+        (0xFF8802, None, "YM_DATA"),
+        (0xFF88FE, None, "YM_DATA"),
+        (0xFF8801, None, None),
+        (0xFF8900, None, None),
+        (0xFFFA01, "MFP_GPDR", "MFP_GPDR"),
+        (0xFFFA07, "MFP_IERA", "MFP_IERA"),
+        (0xFFFA19, "MFP_TACR", "MFP_TACR"),
+        (0xFFFA25, "MFP_TDDR", "MFP_TDDR"),
+        (0xFFFA2F, "MFP_UDR", "MFP_UDR"),
+        (0xFFFA06, None, None),
+        (0xFFFA31, None, None),
+        (0x008800, None, None),
+    ],
+)
+def test_atarist_registers(address, read, write):
+    target = machine("atarist")
+    found = [target.resolve("memory", address, d) for d in ("read", "write")]
+    assert [reg and reg.name for reg in found] == [read, write]
+
+
+def test_atarist():
+    target = machine("atarist")
+    memory = target.spaces["memory"]
+    assert memory.volatile == ((0xFF8000, 0x1000000),)
+    assert memory.region(0x3FFFFF) == ("RAM", 0x3FFFFF) and memory.region(0x400000) is None
+    assert target.video["PAL"].cycles_per_frame == 160256
+    assert labels(target, "vectors")["CPU_IRQ4_VECTOR"] == (0x70, 4)
+    assert atarist.CPU_IRQ4_VECTOR == 0x70
+    with pytest.raises(ValueError):
+        target.resolve("memory", 0x1000000, "read")
+
+
+def test_indexed_registers_by_inverted_line():
+    write, events = SimpleNamespace(direction="write", role="data"), []
+    observe = machine("atarist").observe(events.append)
+    for address, value in ((0xFF8800, 7), (0xFF8801, 0), (0xFF8802, 0x38), (0xFF8803, 0)):
+        observe(None, write, address, value)
+    assert [(e.name, e.value) for e in events] == [("YM_SELECT", 7), ("YM_MIXER", 0x38)]
+
+
 def test_cpus():
     assert cpu("6809").byte_order == "big" and cpu("6809").vectors["FIRQ"] == 0xFFF6
     assert cpu("6510").vectors["IRQ"] == c64.CPU_IRQ_VECTOR == 0xFFFE
     assert cpu("z80").entries == {"RESET": 0, "INT": 0x38, "NMI": 0x66}
+    assert (cpu("6507").top, cpu("68000").top) == (0x10000, 0x1000000)
     with pytest.raises(ValueError):
         cpu("none")
 
@@ -183,7 +230,7 @@ def test_constants():
 
 
 @pytest.mark.parametrize(
-    "name", "atari2600 atari7800 c64 cbm1541 cbm1571 cbm1581 spectrum48 spectrum128 vectrex".split()
+    "name", sorted(path.stem for path in files("retrochipmap").glob("data/machines/*.toml"))
 )
 def test_constants_resolve_to_their_names(name):
     """Every register a machine resolves is a constant at an address that resolves to it."""
@@ -191,7 +238,7 @@ def test_constants_resolve_to_their_names(name):
     found = set()
     for space, spec in target.spaces.items():
         for direction in ("read", "write"):
-            for address in range(0x10000):
+            for address in range(target.cpu.top - 0x10000, target.cpu.top):
                 if reg := spec.resolve(address, direction):
                     found.add((space, direction, reg.name))
     assert found

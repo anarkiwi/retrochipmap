@@ -10,6 +10,7 @@ timing. It describes hardware and does not emulate it.
 | `cbm1541`, `cbm1571`, `cbm1581` | 6502 | VIAs, CIA, WD1770 or WD1772 |
 | `atari2600` | 6507 | TIA, RIOT |
 | `atari7800` | 6502 | MARIA, TIA, RIOT |
+| `atarist` | 68000 | YM2149, MFP 68901 |
 | `spectrum48`, `spectrum128` | Z80 | ULA, AY-3-8912 |
 | `vectrex` | 6809 | VIA |
 
@@ -38,7 +39,7 @@ m.with_labels("ram", "jumps")                          # names BASIC and the KER
 `no_std`, with no dependencies.
 
 ```toml
-retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.1.0" }
+retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.1.1" }
 ```
 
 ```rust

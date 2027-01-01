@@ -3,7 +3,6 @@
 from dataclasses import dataclass, field, replace
 from functools import cached_property, lru_cache
 from pathlib import Path
-import re
 import tomllib
 from typing import NamedTuple
 
@@ -12,9 +11,8 @@ from .chips import only, packaged
 from .reads import Model, Named, ValuePart
 from .timing import Video
 
-_TOP = 0x10000
 _MACHINE = frozenset("source cpu volatile regions elapsed chips chip banking video".split())
-_PLACE = frozenset("chip name prefix select space only reads fixed volatile lines".split())
+_PLACE = frozenset("chip name prefix select space only reads fixed volatile lines inverted".split())
 _SPACES = ("memory", "port")
 
 
@@ -31,14 +29,20 @@ class Event(NamedTuple):
 
 @dataclass(frozen=True)
 class Cpu:
-    """A CPU's buses. ``vectors`` are where its handlers' pointers are, ``entries`` addresses it
-    starts executing at."""
+    """A CPU's buses. ``vectors`` are where its handlers' pointers of ``vector_bytes`` are,
+    ``entries`` addresses it starts executing at."""
 
     name: str
     address_bits: int
     byte_order: str
     vectors: dict = field(default_factory=dict)
     entries: dict = field(default_factory=dict)
+    vector_bytes: int = 2
+
+    @property
+    def top(self):
+        """The end of the addresses a program forms, of which a 6507 drives only some lines."""
+        return 1 << max(self.address_bits, 16)
 
 
 class Window(NamedTuple):
@@ -47,6 +51,7 @@ class Window(NamedTuple):
     mask: int
     base: int
     size: int
+    top: int = 0x10000
 
     def contains(self, address):
         """Whether the chip answers ``address``."""
@@ -64,19 +69,18 @@ class Window(NamedTuple):
     @property
     def spans(self):
         """Every ``(start, end)`` the chip answers."""
-        block = self.mask & -self.mask
-        free = ~self.mask & (_TOP - 1) & ~(block - 1)
-        return tuple((base, base + block) for base in _matches(~free, self.base))
+        return _matches(self.mask, self.base, self.top)
 
 
-def _matches(mask, match):
-    """Ascending addresses with ``address & mask == match``."""
-    out, free = [match], ~mask & (_TOP - 1)
+def _matches(mask, match, top):
+    """Ascending ``(start, end)`` of addresses below ``top`` with ``address & mask == match``."""
+    block = mask & -mask
+    out, free = [match], ~mask & (top - block)
     while free:
         bit = free & -free
         out += [a | bit for a in out]
         free ^= bit
-    return out
+    return tuple((base, base + block) for base in out)
 
 
 def spans(ranges):
@@ -132,14 +136,10 @@ class Space:
     @cached_property
     def volatile(self):
         """Half-open device ranges, including partially decoded registers and extra banks."""
-        selected = bytearray(_TOP)
         banks = [(base, base + size) for _, size, base in self.model.extra_banks]
-        for lo, hi in (*self.ranges, *banks):
-            selected[lo:hi] = b"\1" * (hi - lo)
-        for mask, match in {rule[:2] for rules in self.rules.values() for rule in rules}:
-            for address in _matches(mask, match):
-                selected[address] = 1
-        return tuple(run.span() for run in re.finditer(b"\1+", selected))
+        rules = {rule[:2] for rules in self.rules.values() for rule in rules}
+        decoded = [span for rule in rules for span in _matches(*rule, self.model.top)]
+        return spans((*self.ranges, *banks, *decoded))
 
     def region(self, address):
         """The enclosing region and byte offset, if described."""
@@ -201,7 +201,7 @@ class Machine:
 
     def resolve(self, space, address, direction):
         """Look up a register without changing the physical address the CPU used."""
-        if direction not in ("read", "write") or not 0 <= address < _TOP:
+        if direction not in ("read", "write") or not 0 <= address < self.cpu.top:
             raise ValueError("invalid bus access")
         if spec := self.spaces.get(space):
             return spec.resolve(address, direction)
@@ -263,7 +263,8 @@ def _registers(chip, place, window):
 
 def _rules(chip, place, window):
     """``(direction, mask, match, register)`` of a placed chip whose reads and writes differ."""
-    lines = place.get("lines", range(16))
+    lines = place.get("lines", range(window.top.bit_length() - 1))
+    inverted = sum(1 << line for line in place.get("inverted", ()))
 
     def spread(bits):
         return sum(1 << line for i, line in enumerate(lines) if bits >> i & 1)
@@ -273,15 +274,17 @@ def _rules(chip, place, window):
         raise ValueError(f"unknown registers: {sorted(unknown)}")
     for direction, mask, offset, name in chip.rules:
         if wanted is None or name in wanted:
-            match = window.base | spread(offset)
+            decoded = spread(mask)
+            match = window.base | spread(offset) ^ inverted & decoded
             named = Named(place["prefix"] + name, None, match)
-            yield direction, window.mask | spread(mask), match, named
+            yield direction, window.mask | decoded, match, named
 
 
 class _Builder:  # pylint: disable=too-many-instance-attributes
     """Collects one address space's chips."""
 
-    def __init__(self):
+    def __init__(self, top):
+        self.top = top
         self.names, self.regs, self.banks = {}, {}, {}
         self.rules = {"read": [], "write": []}
         self.mirrors, self.ranges, self.latches, self.windows = [], [], [], []
@@ -299,8 +302,8 @@ class _Builder:  # pylint: disable=too-many-instance-attributes
                 row = prefix + select, prefix + data, tuple(prefix + n for n in names)
                 self.latches.append(row)
             return
-        if "only" in place or "lines" in place:
-            raise ValueError("only and lines need a chip with read and write registers")
+        if not place.keys().isdisjoint(("only", "lines", "inverted")):
+            raise ValueError("only, lines and inverted need a chip with read and write registers")
         if any(a < hi and lo < b for a, b in window.spans for lo, hi in self.windows):
             raise ValueError(f"{place['name']} overlaps another chip")
         self.windows += window.spans
@@ -320,11 +323,13 @@ class _Builder:  # pylint: disable=too-many-instance-attributes
     def space(self, regions, volatile, elapsed):
         """The finished :class:`Space`."""
         mirrors, names, regs = tuple(self.mirrors), self.names, self.regs
-        timing = {"elapsed": elapsed} if elapsed else {}
+        common = {"mirrors": mirrors, "top": self.top}
+        if elapsed:
+            common["elapsed"] = elapsed
         described = {a: reg for a, reg in names.items() if a in regs}
         return Space(
-            Model({}, mirrors=mirrors, names=names.get, **timing),
-            Model(regs, mirrors=mirrors, names=described.get, **timing),
+            Model({}, names=names.get, **common),
+            Model(regs, names=described.get, **common),
             spans((*self.ranges, *volatile)),
             regions,
             self.banks,
@@ -333,19 +338,19 @@ class _Builder:  # pylint: disable=too-many-instance-attributes
         )
 
 
-def _window(place, chip):
+def _window(place, chip, top):
     mask, base = place["select"]
-    window = Window(mask, base, chip.size)
+    window = Window(mask, base, chip.size, top)
     block = mask & -mask
-    if not 0 < mask < _TOP or base & ~mask or (not chip.rules and block < chip.size):
+    if not 0 < mask < top or base & ~mask or (not chip.rules and block < chip.size):
         raise ValueError(f"invalid select of {place['name']}")
     return window
 
 
-def _regions(rows):
+def _regions(rows, top):
     end = 0
     for lo, hi, _ in sorted(rows):
-        if not end <= lo < hi <= _TOP:
+        if not end <= lo < hi <= top:
             raise ValueError("overlapping or empty regions")
         end = hi
     return tuple(tuple(row) for row in rows)
@@ -357,12 +362,12 @@ def _elapsed(row):
     return lambda n: (max(n - slip, 0), scale * n + extra)
 
 
-def _banking(row):
+def _banking(row, top):
     only(row, {"direction", "data", "mask", "reset", "windows"}, "banking")
     if row["mask"] & (row["mask"] + 1):
         raise ValueError("the bank port's bits are its lowest")
     windows = tuple((*w["at"], tuple(w["regions"])) for w in row["windows"])
-    _regions(windows)
+    _regions(windows, top)
     if any(len(regions) != row["mask"] + 1 for *_, regions in windows):
         raise ValueError("a bank window has one region for each bank")
     return Banking(row["direction"], row["data"], row["mask"], tuple(row["reset"]), windows)
@@ -381,6 +386,7 @@ def parse(name, table):
     """The :class:`Machine` a TOML ``table`` describes."""
     only(table, _MACHINE, "machine")
     local = {key: chips.chip(value) for key, value in table.get("chip", {}).items()}
+    processor = cpu(table["cpu"])
     spaces, placed = {}, {}
     for place in table.get("chips", ()):
         only(place, _PLACE, "placement")
@@ -388,23 +394,23 @@ def parse(name, table):
         if place["space"] not in _SPACES or place["name"] in placed:
             raise ValueError(f"invalid space or repeated name of {place['name']}")
         chip = local.get(place["chip"]) or chips.builtin(place["chip"])
-        window = _window(place, chip)
-        spaces.setdefault(place["space"], _Builder()).place(chip, place, window)
+        window = _window(place, chip, processor.top)
+        spaces.setdefault(place["space"], _Builder(processor.top)).place(chip, place, window)
         placed[place["name"]] = place["space"], window
-    memory = spaces.setdefault("memory", _Builder())
-    regions = _regions(table.get("regions", ()))
+    memory = spaces.setdefault("memory", _Builder(processor.top))
+    regions = _regions(table.get("regions", ()), processor.top)
     volatile = [tuple(row) for row in table.get("volatile", ())]
     elapsed = _elapsed(table["elapsed"]) if "elapsed" in table else None
     return Machine(
         name,
         table["source"],
-        cpu(table["cpu"]),
+        processor,
         {
             key: b.space(regions, volatile, elapsed) if b is memory else b.space((), (), None)
             for key, b in spaces.items()
         },
         placed,
-        _banking(table["banking"]) if "banking" in table else None,
+        _banking(table["banking"], processor.top) if "banking" in table else None,
         {key: Video(**row) for key, row in table.get("video", {}).items()},
     )
 
@@ -443,7 +449,8 @@ def labels(target, cells):
     ``"basic"``."""
     target = machine(target) if isinstance(target, str) else target
     if cells == "vectors":
-        return {f"CPU_{n}_VECTOR": (address, 2) for n, address in target.cpu.vectors.items()}
+        size = target.cpu.vector_bytes
+        return {f"CPU_{n}_VECTOR": (at, size) for n, at in target.cpu.vectors.items()}
     packs = _packaged_labels(target.name)
     if cells not in packs:
         raise ValueError(f"{target.name} has no labels {cells}")

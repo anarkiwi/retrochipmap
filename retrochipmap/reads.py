@@ -210,6 +210,8 @@ class Model:
 
     #: Explicit copies (primary, size, extra), in device declaration order.
     extra_banks: tuple[tuple[int, int, int], ...] = ()
+    #: The end of the address space.
+    top: int = 0x10000
 
     def with_banks(self, primary, size, extras):
         """Copy a canonical register bank to independent bases in declaration order.
@@ -220,7 +222,7 @@ class Model:
         banks = tuple((primary, size, extra) for extra in extras)
         if not banks:
             return self
-        if size <= 0 or primary < 0 or primary + size > 0x10000:
+        if size <= 0 or primary < 0 or primary + size > self.top:
             raise ValueError("invalid primary bank")
         source = range(primary, primary + size)
         if any(self.canon(a) != a for a in source):
@@ -232,7 +234,7 @@ class Model:
         regs, names = self.regs.copy(), {}
         regs.update((a, _bank_reg(self, a, {})) for a in source if a in self.regs)
         for number, (_, _, extra) in enumerate(banks, first):
-            if extra < 0 or extra + size > 0x10000:
+            if extra < 0 or extra + size > self.top:
                 raise ValueError("invalid extra bank")
             addresses = {a: extra + a - primary for a in source}
             if not occupied.isdisjoint(addresses.values()):
@@ -283,7 +285,7 @@ class Model:
         """Canonical address by each described address in the volatile ranges."""
         out = {}
         for lo, hi in volatile:
-            for a in range(lo, min(hi, 0x10000)):
+            for a in range(lo, min(hi, self.top)):
                 c = self.canon(a)
                 if self.regs.get(c) is not None:
                     out[a] = c

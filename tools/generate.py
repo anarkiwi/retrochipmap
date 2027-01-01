@@ -113,8 +113,8 @@ def python(target, title):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def _rust_type(section, value):
-    if section in ("chips", "regions"):
+def _rust_type(section, value, top):
+    if section in ("chips", "regions") or (top > 0x10000 and section in ("registers", "cpu")):
         return "u32"
     return "u16" if section in ("registers", "cpu") or value > 0xFF else "u8"
 
@@ -189,7 +189,9 @@ def rust(target, title):
         args = f"0x{window.mask:04X}, 0x{window.base:04X}, 0x{window.size:02X}"
         lines.append(f"pub const {name}_WINDOW: Window = Window::new({args});")
     for key, section in constants(target).items():
-        lines += [f"pub const {n}: {_rust_type(key, v)} = {_hex(v)};" for n, v in section.items()]
+        for name, value in section.items():
+            kind = _rust_type(key, value, target.cpu.top)
+            lines.append(f"pub const {name}: {kind} = {_hex(value)};")
     for name, video in target.video.items():
         args = ", ".join(str(v) for v in video)
         lines.append(f"pub const {name}: Video = Video::new({args});")

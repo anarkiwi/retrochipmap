@@ -29,6 +29,34 @@ SWI = 0xFFFA
 NMI = 0xFFFC
 RESET = 0xFFFE
 
+# The vectors are where they are after a reset, which every 68000 keeps.
+[68000]
+address_bits = 24
+byte_order = "big"
+vector_bytes = 4
+
+[68000.vectors]
+RESET = 0x04
+BUS_ERROR = 0x08
+ADDRESS_ERROR = 0x0C
+ILLEGAL = 0x10
+ZERO_DIVIDE = 0x14
+CHK = 0x18
+TRAPV = 0x1C
+PRIVILEGE = 0x20
+TRACE = 0x24
+LINE_A = 0x28
+LINE_F = 0x2C
+SPURIOUS = 0x60
+IRQ1 = 0x64
+IRQ2 = 0x68
+IRQ3 = 0x6C
+IRQ4 = 0x70
+IRQ5 = 0x74
+IRQ6 = 0x78
+IRQ7 = 0x7C
+TRAP0 = 0x80
+
 [z80]
 address_bits = 16
 byte_order = "little"
