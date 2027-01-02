@@ -1,8 +1,8 @@
 [package]
 name = "retrochipmap"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
-description = "Hardware maps of retro machines: chips, address decoding, banking and video timing"
+description = "Hardware maps of retro machines: chips, address decoding, banking and video timing, and the Z-machine story file format"
 license = "Apache-2.0"
 repository = "https://github.com/anarkiwi/retrochipmap"
 include = ["/src/**", "/README.md", "/LICENSE"]

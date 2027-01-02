@@ -2,7 +2,8 @@
 
 Hardware maps of retro machines for Python and Rust: which chip answers an address, what its
 registers and bits are called, what a read may answer, how banking pages memory, and video
-timing. It describes hardware and does not emulate it.
+timing. It also has the story file format of one virtual machine, the Z-machine. It describes
+machines and does not emulate them.
 
 | Machine | CPU | Chips |
 |---|---|---|
@@ -14,6 +15,7 @@ timing. It describes hardware and does not emulate it.
 | `spectrum48`, `spectrum128` | Z80 | ULA, AY-3-8912 |
 | `kim1` | 6502 | Two 6530s |
 | `vectrex` | 6809 | VIA |
+| `zmachine` | Virtual | Story file versions 1 to 8: header, packed addresses, objects, text, opcodes |
 
 ## Python
 
@@ -40,7 +42,7 @@ m.with_labels("ram", "jumps")                          # names BASIC and the KER
 `no_std`, with no dependencies.
 
 ```toml
-retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.2.0" }
+retrochipmap = { git = "https://github.com/anarkiwi/retrochipmap", tag = "v0.3.0" }
 ```
 
 ```rust
@@ -62,5 +64,6 @@ python -m retrochipmap.export kim1 --labels ram,monitor --prefix KIM_ GETCH OUTC
 
 - [Machine and chip files](docs/files.md), including boards of your own
 - [What reads answer](docs/reads.md)
+- [The Z-machine story file format](docs/zmachine.md)
 - [Include files](docs/export.md)
 - [Development and releases](docs/development.md)

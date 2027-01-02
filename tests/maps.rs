@@ -1,5 +1,6 @@
 use retrochipmap::c64::{region, Region};
-use retrochipmap::{atari7800, atarist, c64, cbm1541, cbm1571, cbm1581};
+use retrochipmap::zmachine::{self, Op};
+use retrochipmap::{atari7800, atarist, c64, cbm1541, cbm1571, cbm1581, ZKind, ZOpcode};
 
 #[test]
 fn windows() {
@@ -46,4 +47,59 @@ fn reads_and_timing() {
         (atarist::YM_SELECT, atarist::MFP_IERA),
         (0xFF8800, 0xFFFA07)
     );
+}
+
+const NOT: Option<ZOpcode> = zmachine::opcode(5, ZKind::Var, 24);
+const SLOTS: usize = {
+    let (mut slots, mut n) = (0, 0);
+    while n < zmachine::OPCODES.len() {
+        slots += zmachine::OPCODES[n].covers(3) as usize;
+        n += 1;
+    }
+    slots
+};
+
+#[test]
+fn zmachine_format() {
+    let [v3, v6, v8] = [3, 6, 8].map(|n| zmachine::version(n).unwrap());
+    assert_eq!(
+        (v3.entry_bytes(), v3.defaults_bytes(), v3.word_bytes()),
+        (9, 62, 4)
+    );
+    assert_eq!(
+        (v8.entry_bytes(), v8.objects(), v8.attributes()),
+        (14, 65535, 48)
+    );
+    assert_eq!(
+        [
+            v3.address(0x8000, 7),
+            v6.address(0x100, 0x200),
+            v8.address(0xFFFF, 7)
+        ],
+        [0x10000, 0x1400, 0x7FFF8]
+    );
+    assert!(zmachine::version(0).is_none() && zmachine::version(9).is_none());
+    assert_eq!(v3.alphabet[26 + 12 - zmachine::ZCHAR_LETTER as usize], b'G');
+    assert_eq!(v3.alphabet[53], zmachine::ZSCII_NEWLINE);
+    assert_eq!(zmachine::UNICODE.chars().nth(220 - 155), Some('\u{153}'));
+    assert_eq!(
+        (zmachine::HEADER_BYTES, zmachine::HEADER_LENGTH),
+        (64, 0x1A)
+    );
+}
+
+#[test]
+fn zmachine_opcodes() {
+    let not = NOT.unwrap();
+    assert_eq!((not.op, not.op.name()), (Op::Not, "not"));
+    assert_eq!(not.flags, zmachine::OP_STORE);
+    assert_eq!((SLOTS, Op::COUNT), (68, 120));
+    assert!(zmachine::opcode(4, ZKind::Zero, 12).is_none());
+    let pull = |version| zmachine::opcode(version, ZKind::Var, 9).unwrap().flags;
+    assert_eq!(
+        [pull(5), pull(6), pull(7)],
+        [zmachine::OP_WRITES, zmachine::OP_STORE, zmachine::OP_WRITES]
+    );
+    let names = zmachine::OPCODES.map(|row| zmachine::OPS[row.op as usize]);
+    assert_eq!((names[0], names[129]), ("je", "buffer_screen"));
 }
