@@ -1,5 +1,6 @@
 """The Z-machine format against the Standard's own examples and rules, stated independently."""
 
+from pathlib import Path
 import struct
 
 import pytest
@@ -171,6 +172,26 @@ def test_versions_7_and_8_are_5():
     assert {"draw_picture", "make_menu", "pop_stack"} <= only and len(only) == 18
     assert [row.kind for row in z.encodings(5, "save")] == [ZKind.EXT]
     assert [(row.kind, row.number) for row in z.encodings(1, "not")] == [(ZKind.ONE, 15)]
+
+
+def test_opcodes_as_transcribed():
+    """S 14 for versions 3 to 8, transcribed apart from the table, with what follows each."""
+    lines = (Path(__file__).parent / "zmachine_opcodes.tsv").read_text("ascii").splitlines()[1:]
+    found = {}
+    for kind, number, first, last, name, flags in (line.split("\t") for line in lines):
+        for version in range(int(first), int(last) + 1):
+            found[version, source.KINDS[kind], int(number)] = (name, flags.strip("-"))
+    letters = (("S", z.OP_STORE), ("B", z.OP_BRANCH), ("T", z.OP_TEXT))
+    table = {
+        (version, row.kind, row.number): (
+            row.name,
+            "".join(letter for letter, bit in letters if row.flags & bit),
+        )
+        for version in range(3, 9)
+        for row in z.encodings(version)
+        if row.kind != ZKind.EXT or version >= 5
+    }
+    assert table == found and len(found) == 556
 
 
 def test_what_infocom_did():
