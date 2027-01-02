@@ -1,4 +1,4 @@
-"""Write each machine's constants as a Python module and a Rust module. ``--check`` compares."""
+"""Write each machine's and format's Python module and Rust module. ``--check`` compares."""
 
 import argparse
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 from retrochipmap import chips
 from retrochipmap.machines import machine
 from retrochipmap.timing import Video
+from tools import zmachine
 
 ROOT = Path(__file__).resolve().parents[1]
 MACHINES = {
@@ -217,6 +218,9 @@ def outputs():
         target = machine(name)
         out[ROOT / "retrochipmap" / f"{name}.py"] = python(target, title)
         out[ROOT / "src" / f"{name}.rs"] = rust(target, title)
+    table = zmachine.load()
+    out[ROOT / "retrochipmap" / "zmachine.py"] = zmachine.python(table)
+    out[ROOT / "src" / "zmachine.rs"] = zmachine.rust(table)
     return out
 
 

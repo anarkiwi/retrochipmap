@@ -1,0 +1,328 @@
+# The Z-machine story file format, versions 1 to 8. Section numbers are those of the source.
+
+source = "The Z-Machine Standards Document 1.1"
+header_bytes = 64
+routine_locals = 15
+text_end = 0x8000
+extended = 0xBE
+
+# One value for each version from 1 to 8.
+[versions]
+packed_scale = [2, 2, 2, 4, 4, 4, 4, 8]                                   # S 1.2.3
+packed_offsets = [false, false, false, false, false, true, true, false]   # S 1.2.3
+length_scale = [2, 2, 2, 4, 4, 8, 8, 8]                                   # S 11.1.6
+kilobytes = [128, 128, 128, 256, 256, 512, 512, 512]                      # S 1.1.4
+local_values = [true, true, true, true, false, false, false, false]       # S 5.2.1
+packed_main = [false, false, false, false, false, true, false, false]     # S 5.4
+attribute_bytes = [4, 4, 4, 6, 6, 6, 6, 6]                                # S 12.3
+link_bytes = [1, 1, 1, 2, 2, 2, 2, 2]                                     # S 12.3
+properties = [31, 31, 31, 63, 63, 63, 63, 63]                             # S 12.2, 12.4
+property_bytes = [8, 8, 8, 64, 64, 64, 64, 64]                            # S 12.4
+alphabet = ["V1", "V2", "V2", "V2", "V2", "V2", "V2", "V2"]               # S 3.5.3, 3.5.4
+shift_lock = [true, true, false, false, false, false, false, false]       # S 3.2.2
+abbreviations = [0, 32, 96, 96, 96, 96, 96, 96]                           # S 3.3
+word_zchars = [6, 6, 6, 9, 9, 9, 9, 9]                                    # S 3.7
+own_tables = [false, false, false, false, true, true, true, true]         # S 3.5.5, 3.8.5.2
+
+# The ZSCII codes of Z-characters 6 to 31 in alphabets A0, A1 and A2. The first of A2 is the
+# escape, and the second from version 2 the new-line.
+[alphabets]
+V1 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.,!?_#'\"/\\<-:()"
+V2 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ \r0123456789.,!?_#'\"/\\-:()"
+
+# The characters of ZSCII from 155 when the story has no Unicode table (S 3.8.5.3).
+[unicode]
+default = "äöüÄÖÜß»«ëïÿËÏáéíóúýÁÉÍÓÚÝàèìòùÀÈÌÒÙâêîôûÂÊÎÔÛåÅøØãñõÃÑÕæÆçÇþðÞÐ£œŒ¡¿"
+
+# name = [address, bytes, first version] (S 11.1, with RELEASE and SERIAL from appendix B).
+[header]
+VERSION = [0x00, 1, 1]
+FLAGS1 = [0x01, 1, 1]
+RELEASE = [0x02, 2, 1]
+HIGH_MEMORY = [0x04, 2, 1]
+INITIAL_PC = [0x06, 2, 1]
+DICTIONARY = [0x08, 2, 1]
+OBJECTS = [0x0A, 2, 1]
+GLOBALS = [0x0C, 2, 1]
+STATIC_MEMORY = [0x0E, 2, 1]
+FLAGS2 = [0x10, 2, 1]
+SERIAL = [0x12, 6, 2]
+ABBREVIATIONS = [0x18, 2, 2]
+LENGTH = [0x1A, 2, 3]
+CHECKSUM = [0x1C, 2, 3]
+INTERPRETER_NUMBER = [0x1E, 1, 4]
+INTERPRETER_VERSION = [0x1F, 1, 4]
+SCREEN_LINES = [0x20, 1, 4]
+SCREEN_COLUMNS = [0x21, 1, 4]
+SCREEN_WIDTH = [0x22, 2, 5]
+SCREEN_HEIGHT = [0x24, 2, 5]
+FONT_WIDTH = [0x26, 1, 5]
+FONT_HEIGHT = [0x27, 1, 5]
+ROUTINES_OFFSET = [0x28, 2, 6]
+STRINGS_OFFSET = [0x2A, 2, 6]
+BACKGROUND = [0x2C, 1, 5]
+FOREGROUND = [0x2D, 1, 5]
+TERMINATORS = [0x2E, 2, 5]
+STREAM3_WIDTH = [0x30, 2, 6]
+STANDARD = [0x32, 2, 1]
+ALPHABET = [0x34, 2, 5]
+EXTENSION = [0x36, 2, 5]
+
+# Words of the header extension table (S 11.1.7).
+[extension]
+MOUSE_X = 1
+MOUSE_Y = 2
+UNICODE = 3
+FLAGS3 = 4
+FOREGROUND = 5
+BACKGROUND = 6
+
+# Bits of FLAGS1: the first six in versions 1 to 3, the rest from version 4. TANDY is from
+# appendix B.
+[flags1]
+STATUS_TIME = 1
+SPLIT_DISCS = 2
+TANDY = 3
+NO_STATUS_LINE = 4
+SCREEN_SPLITTING = 5
+VARIABLE_PITCH = 6
+COLOURS = 0
+PICTURES = 1
+BOLDFACE = 2
+ITALIC = 3
+FIXED_SPACE = 4
+SOUND = 5
+TIMED_INPUT = 7
+
+[flags2]
+TRANSCRIPT = 0
+FIXED_PITCH = 1
+REDRAW = 2
+PICTURES = 3
+UNDO = 4
+MOUSE = 5
+COLOURS = 6
+SOUND = 7
+MENUS = 8
+
+[flags3]
+TRANSPARENCY = 0
+
+# Z-characters (S 3.2 to 3.6). SHIFT_V1 and the one after shift one character in versions 1
+# and 2, where SHIFT and the one after lock; from version 3 SHIFT and the one after shift.
+# ABBREVIATION is the first of those that start an abbreviation, LETTER the first that an
+# alphabet translates, ESCAPE and NEWLINE are of A2.
+[zchar]
+SPACE = 0
+NEWLINE_V1 = 1
+ABBREVIATION = 1
+SHIFT_V1 = 2
+SHIFT = 4
+PAD = 5
+LETTER = 6
+ESCAPE = 6
+NEWLINE = 7
+
+# ZSCII codes (S 3.8). TAB and SENTENCE_SPACE are output of version 6 alone.
+[zscii]
+NULL = 0
+DELETE = 8
+TAB = 9
+SENTENCE_SPACE = 11
+NEWLINE = 13
+ESCAPE = 27
+CURSOR_UP = 129
+F1 = 133
+KEYPAD_0 = 145
+EXTRA_BASE = 155
+EXTRA_END = 252
+MENU_CLICK = 252
+DOUBLE_CLICK = 253
+CLICK = 254
+
+# Operand types (S 4.2).
+[operand]
+LARGE = 0
+SMALL = 1
+VARIABLE = 2
+OMITTED = 3
+
+# What an encoding of an operation has, as bits of its flags from the lowest.
+[[flags]]
+name = "store"
+means = "A store variable follows."
+[[flags]]
+name = "branch"
+means = "A branch follows."
+[[flags]]
+name = "text"
+means = "Inline text follows."
+[[flags]]
+name = "wide"
+means = "Two bytes of operand types (S 4.4.3.1)."
+[[flags]]
+name = "ends"
+means = "The next instruction is not executed."
+[[flags]]
+name = "jump"
+means = "The operand is an offset to jump by."
+[[flags]]
+name = "call"
+means = "The first operand is the packed address of a routine to call."
+[[flags]]
+name = "callback2"
+means = "The third operand is a routine for the interpreter to call."
+[[flags]]
+name = "callback3"
+means = "The fourth operand is a routine for the interpreter to call."
+[[flags]]
+name = "reads"
+means = "The first operand is the number of a variable that is read."
+[[flags]]
+name = "writes"
+means = "The first operand is the number of a variable that is written."
+[[flags]]
+name = "string"
+means = "The operand is the byte address of a string."
+[[flags]]
+name = "packed"
+means = "The operand is the packed address of a string."
+[[flags]]
+name = "infocom"
+means = "Outside the Standard's table: what Infocom's stories and interpreters did."
+
+# [name, operand count, number, first version, last version, flags] (S 14). Versions 7 and 8
+# are version 5 (S 1 remarks).
+[opcodes]
+rows = [
+    ["je", "2OP", 1, 1, 8, "branch"],
+    ["jl", "2OP", 2, 1, 8, "branch"],
+    ["jg", "2OP", 3, 1, 8, "branch"],
+    ["dec_chk", "2OP", 4, 1, 8, "branch reads writes"],
+    ["inc_chk", "2OP", 5, 1, 8, "branch reads writes"],
+    ["jin", "2OP", 6, 1, 8, "branch"],
+    ["test", "2OP", 7, 1, 8, "branch"],
+    ["or", "2OP", 8, 1, 8, "store"],
+    ["and", "2OP", 9, 1, 8, "store"],
+    ["test_attr", "2OP", 10, 1, 8, "branch"],
+    ["set_attr", "2OP", 11, 1, 8, ""],
+    ["clear_attr", "2OP", 12, 1, 8, ""],
+    ["store", "2OP", 13, 1, 8, "writes"],
+    ["insert_obj", "2OP", 14, 1, 8, ""],
+    ["loadw", "2OP", 15, 1, 8, "store"],
+    ["loadb", "2OP", 16, 1, 8, "store"],
+    ["get_prop", "2OP", 17, 1, 8, "store"],
+    ["get_prop_addr", "2OP", 18, 1, 8, "store"],
+    ["get_next_prop", "2OP", 19, 1, 8, "store"],
+    ["add", "2OP", 20, 1, 8, "store"],
+    ["sub", "2OP", 21, 1, 8, "store"],
+    ["mul", "2OP", 22, 1, 8, "store"],
+    ["div", "2OP", 23, 1, 8, "store"],
+    ["mod", "2OP", 24, 1, 8, "store"],
+    ["call_2s", "2OP", 25, 4, 8, "store call"],
+    ["call_2n", "2OP", 26, 5, 8, "call"],
+    ["set_colour", "2OP", 27, 5, 8, ""],
+    ["throw", "2OP", 28, 5, 8, "ends"],
+    ["jz", "1OP", 0, 1, 8, "branch"],
+    ["get_sibling", "1OP", 1, 1, 8, "store branch"],
+    ["get_child", "1OP", 2, 1, 8, "store branch"],
+    ["get_parent", "1OP", 3, 1, 8, "store"],
+    ["get_prop_len", "1OP", 4, 1, 8, "store"],
+    ["inc", "1OP", 5, 1, 8, "reads writes"],
+    ["dec", "1OP", 6, 1, 8, "reads writes"],
+    ["print_addr", "1OP", 7, 1, 8, "string"],
+    ["call_1s", "1OP", 8, 4, 8, "store call"],
+    ["remove_obj", "1OP", 9, 1, 8, ""],
+    ["print_obj", "1OP", 10, 1, 8, ""],
+    ["ret", "1OP", 11, 1, 8, "ends"],
+    ["jump", "1OP", 12, 1, 8, "ends jump"],
+    ["print_paddr", "1OP", 13, 1, 8, "packed"],
+    ["load", "1OP", 14, 1, 8, "store reads"],
+    ["not", "1OP", 15, 1, 4, "store"],
+    ["not", "VAR", 24, 5, 8, "store"],
+    ["call_1n", "1OP", 15, 5, 8, "call"],
+    ["rtrue", "0OP", 0, 1, 8, "ends"],
+    ["rfalse", "0OP", 1, 1, 8, "ends"],
+    ["print", "0OP", 2, 1, 8, "text"],
+    ["print_ret", "0OP", 3, 1, 8, "text ends"],
+    ["nop", "0OP", 4, 1, 8, ""],
+    ["save", "0OP", 5, 1, 3, "branch"],
+    ["save", "0OP", 5, 4, 4, "store"],
+    ["save", "EXT", 0, 5, 8, "store"],
+    ["restore", "0OP", 6, 1, 3, "branch"],
+    ["restore", "0OP", 6, 4, 4, "store"],
+    ["restore", "EXT", 1, 5, 8, "store"],
+    ["restart", "0OP", 7, 1, 8, "ends"],
+    ["ret_popped", "0OP", 8, 1, 8, "ends"],
+    ["pop", "0OP", 9, 1, 4, ""],
+    ["pop", "EXT", 21, 4, 4, "infocom"],
+    ["catch", "0OP", 9, 5, 8, "store"],
+    ["quit", "0OP", 10, 1, 8, "ends"],
+    ["new_line", "0OP", 11, 1, 8, ""],
+    ["show_status", "0OP", 12, 3, 3, ""],
+    ["verify", "0OP", 13, 3, 8, "branch"],
+    ["piracy", "0OP", 15, 5, 8, "branch"],
+    ["call", "VAR", 0, 1, 3, "store call"],
+    ["call_vs", "VAR", 0, 4, 8, "store call"],
+    ["storew", "VAR", 1, 1, 8, ""],
+    ["storeb", "VAR", 2, 1, 8, ""],
+    ["put_prop", "VAR", 3, 1, 8, ""],
+    ["sread", "VAR", 4, 1, 3, ""],
+    ["sread", "VAR", 4, 4, 4, "callback3"],
+    ["aread", "VAR", 4, 5, 8, "store callback3"],
+    ["print_char", "VAR", 5, 1, 8, ""],
+    ["print_num", "VAR", 6, 1, 8, ""],
+    ["random", "VAR", 7, 1, 8, "store"],
+    ["push", "VAR", 8, 1, 8, ""],
+    ["pull", "VAR", 9, 1, 5, "writes"],
+    ["pull", "VAR", 9, 6, 6, "store"],
+    ["pull", "VAR", 9, 7, 8, "writes"],
+    ["split_window", "VAR", 10, 3, 8, ""],
+    ["set_window", "VAR", 11, 3, 8, ""],
+    ["call_vs2", "VAR", 12, 4, 8, "store wide call"],
+    ["erase_window", "VAR", 13, 4, 8, ""],
+    ["erase_line", "VAR", 14, 4, 8, ""],
+    ["set_cursor", "VAR", 15, 4, 8, ""],
+    ["get_cursor", "VAR", 16, 4, 8, ""],
+    ["set_text_style", "VAR", 17, 4, 8, ""],
+    ["buffer_mode", "VAR", 18, 4, 8, ""],
+    ["output_stream", "VAR", 19, 3, 8, ""],
+    ["input_stream", "VAR", 20, 3, 8, ""],
+    ["sound_effect", "VAR", 21, 3, 4, "callback3 infocom"],
+    ["sound_effect", "VAR", 21, 5, 8, "callback3"],
+    ["read_char", "VAR", 22, 4, 8, "store callback2"],
+    ["scan_table", "VAR", 23, 4, 8, "store branch"],
+    ["call_vn", "VAR", 25, 5, 8, "call"],
+    ["call_vn2", "VAR", 26, 5, 8, "wide call"],
+    ["tokenise", "VAR", 27, 5, 8, ""],
+    ["encode_text", "VAR", 28, 5, 8, ""],
+    ["copy_table", "VAR", 29, 5, 8, ""],
+    ["print_table", "VAR", 30, 5, 8, ""],
+    ["check_arg_count", "VAR", 31, 5, 8, "branch"],
+    ["log_shift", "EXT", 2, 5, 8, "store"],
+    ["art_shift", "EXT", 3, 5, 8, "store"],
+    ["set_font", "EXT", 4, 5, 8, "store"],
+    ["draw_picture", "EXT", 5, 6, 6, ""],
+    ["picture_data", "EXT", 6, 6, 6, "branch"],
+    ["erase_picture", "EXT", 7, 6, 6, ""],
+    ["set_margins", "EXT", 8, 6, 6, ""],
+    ["save_undo", "EXT", 9, 5, 8, "store"],
+    ["restore_undo", "EXT", 10, 5, 8, "store"],
+    ["print_unicode", "EXT", 11, 5, 8, ""],
+    ["check_unicode", "EXT", 12, 5, 8, "store"],
+    ["set_true_colour", "EXT", 13, 5, 8, ""],
+    ["move_window", "EXT", 16, 6, 6, ""],
+    ["window_size", "EXT", 17, 6, 6, ""],
+    ["window_style", "EXT", 18, 6, 6, ""],
+    ["get_wind_prop", "EXT", 19, 6, 6, "store"],
+    ["scroll_window", "EXT", 20, 6, 6, ""],
+    ["pop_stack", "EXT", 21, 6, 6, ""],
+    ["read_mouse", "EXT", 22, 6, 6, ""],
+    ["mouse_window", "EXT", 23, 6, 6, ""],
+    ["push_stack", "EXT", 24, 6, 6, "branch"],
+    ["put_wind_prop", "EXT", 25, 6, 6, ""],
+    ["print_form", "EXT", 26, 6, 6, ""],
+    ["make_menu", "EXT", 27, 6, 6, "branch"],
+    ["picture_table", "EXT", 28, 6, 6, ""],
+    ["buffer_screen", "EXT", 29, 6, 6, "store"],
+]
